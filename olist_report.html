@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Painel Olist - Relatório de operações</title>
+  <style>
+    :root {
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: #172b3a;
+      background: #f3f6f8;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #647789;
+      --line: #e3eaf0;
+      --green: #0c8b72;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 38px auto; }
+    .hero {
+      position: relative; overflow: hidden; padding: 34px 38px; border-radius: 22px;
+      color: white; background: linear-gradient(120deg, #123b50, #087a70);
+      box-shadow: 0 16px 38px #123b5026;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 250px; height: 250px; right: -80px; top: -110px;
+      border: 1px solid #ffffff30; border-radius: 50%;
+      box-shadow: 0 0 0 28px #ffffff0d, 0 0 0 58px #ffffff0a;
+    }
+    .brand { color: #a8e6d5; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 12px 0 6px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; }
+    .hero p { margin: 0; color: #d3e8e7; }
+    .date { position: absolute; right: 34px; bottom: 30px; color: #e4f6ef; font-size: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+    .stat {
+      padding: 20px; border: 1px solid var(--line); border-radius: 15px;
+      background: white; box-shadow: 0 4px 14px #18394b08;
+    }
+    .stat span { display: block; color: var(--muted); font-size: 13px; }
+    .stat strong { display: block; margin-top: 8px; font-size: 29px; letter-spacing: -.04em; }
+    .stat.alert strong { color: #c4483c; }
+    .stat.good strong { color: var(--green); }
+    .notice-bar {
+      margin: 0 0 20px; padding: 12px 16px; border: 1px solid #d5e7df;
+      border-radius: 11px; color: #32604c; background: #edf7f1; font-size: 13px;
+    }
+    .sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .panel {
+      min-width: 0; padding: 23px; border: 1px solid var(--line);
+      border-radius: 17px; background: white; box-shadow: 0 4px 14px #18394b08;
+    }
+    .section-heading, .item-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .section-heading { margin-bottom: 17px; }
+    .eyebrow { color: #8293a1; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+    h2 { margin: 5px 0 0; font-size: 18px; letter-spacing: -.02em; }
+    h3 { margin: 2px 0 0; font-size: 15px; }
+    .count {
+      display: grid; width: 30px; height: 30px; place-items: center;
+      border-radius: 10px; color: #176957; background: #e9f5f0;
+      font-size: 13px; font-weight: 800;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { padding: 10px 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    td { padding: 12px 8px; border-top: 1px solid #edf1f4; }
+    .score { color: #172b3a; font-size: 15px; font-weight: 800; }
+    .score small { color: var(--muted); font-size: 11px; }
+    .tag, .badge {
+      display: inline-flex; align-items: center; padding: 6px 9px;
+      border-radius: 99px; font-size: 11px; font-weight: 750; white-space: nowrap;
+    }
+    .tag, .badge-neutral { color: #526576; background: #eef2f5; }
+    .badge-high, .badge-warning { color: #a33b34; background: #fff0ed; }
+    .badge-medium { color: #966018; background: #fff6e3; }
+    .badge-low, .badge-success { color: #187455; background: #e9f7ef; }
+    .item-card {
+      margin-top: 11px; padding: 15px; border: 1px solid #e8edf1;
+      border-radius: 12px; background: #fff;
+    }
+    .risk-high { border-left: 3px solid #d35c50; }
+    .risk-medium { border-left: 3px solid #d69a36; }
+    .risk-low { border-left: 3px solid #3d9b75; }
+    .muted, .empty { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .muted { margin: 8px 0; }
+    ul { margin: 10px 0; padding-left: 19px; color: #344b5b; font-size: 13px; line-height: 1.65; }
+    .recommendation { margin: 12px 0 0; color: #344b5b; font-size: 13px; line-height: 1.55; }
+    .notice { margin: 12px 0 0; color: #966018; font-size: 12px; font-weight: 700; }
+    blockquote {
+      margin: 12px 0 6px; padding: 12px 14px; border-left: 3px solid #9ccbb9;
+      border-radius: 0 8px 8px 0; color: #344b5b; background: #f5faf7;
+      font-size: 13px; line-height: 1.6;
+    }
+    .seller-metrics {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-top: 13px; padding: 12px; border-radius: 10px; background: #f5f8fa;
+    }
+    .seller-metrics span { display: block; color: var(--muted); font-size: 11px; }
+    .seller-metrics strong { display: block; margin-top: 4px; font-size: 14px; }
+    .empty { margin: 0; padding: 16px; border-radius: 10px; background: #f6f8fa; }
+    footer { padding: 20px 0 4px; color: #83929e; font-size: 12px; text-align: center; }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 600px); margin: 16px auto; }
+      .hero { padding: 26px 23px 60px; }
+      .date { right: 23px; bottom: 22px; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .stat { padding: 15px; }
+      .sections { grid-template-columns: 1fr; gap: 12px; }
+      .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="brand">OLIST / OPERAÇÕES</div>
+      <h1>Painel de operações</h1>
+      <p>Resumo dos agentes de atendimento, logística e experiência do cliente.</p>
+      <div class="date">Análise de 14/12/2026</div>
+    </header>
+    <section class="stats" aria-label="Resumo">
+      <article class="stat"><span>Pedidos analisados</span><strong>2</strong></article>
+      <article class="stat"><span>Avaliações analisadas</span><strong>2</strong></article>
+      <article class="stat alert"><span>Alertas logísticos</span><strong>1</strong></article>
+      <article class="stat good"><span>Clientes elegíveis à retenção</span><strong>1</strong></article>
+    </section>
+    <p class="notice-bar">Demonstração com dados de exemplo. Nenhuma mensagem foi enviada ou pedido alterado.</p>
+    <div class="sections">
+      <section class="panel"><div class="section-heading"><div><span class="eyebrow">ANÁLISE</span><h2>Avaliações analisadas</h2></div><span class="count">2</span></div><div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Nota</th><th>Categoria</th><th>Comentário</th></tr></thead><tbody><tr><td>order-001</td><td><span class="score">2<small>/5</small></span></td><td><span class="tag">Logística</span></td><td>Comentário disponível</td></tr><tr><td>order-002</td><td><span class="score">5<small>/5</small></span></td><td><span class="tag">Produto</span></td><td>Comentário disponível</td></tr></tbody></table></div></section><section class="panel"><div class="section-heading"><div><span class="eyebrow">ANÁLISE</span><h2>Alertas logísticos</h2></div><span class="count">1</span></div><article class="item-card risk-high"><div class="item-heading"><div><span class="eyebrow">PEDIDO</span><h3>order-001</h3></div><span class="badge badge-high">Risco Alto</span></div><p class="muted">Cliente customer-001 &middot; Vendedor seller-001 &middot; AL</p><ul><li>postagem registrada após o limite</li><li>previsão de entrega já ultrapassada</li><li>1 comentário(s) logístico(s) no lote para AL</li></ul><p class="recommendation"><strong>Proximo passo</strong><br>Verificar o andamento com a operação; qualquer mudança de prazo ou transportadora requer aprovação humana.</p><p class="notice">Requer aprovação humana</p></article></section><section class="panel"><div class="section-heading"><div><span class="eyebrow">ANÁLISE</span><h2>Atendimento - rascunhos</h2></div><span class="count">1</span></div><article class="item-card"><div class="item-heading"><h3>Pedido order-001</h3><span class="badge badge-warning">Escalado</span></div><blockquote>A previsão registrada (2026-12-12) já passou. Não há uma nova data confirmada; um atendente precisa verificar o caso.</blockquote><p class="muted">Motivo do escalonamento: previsão de entrega ultrapassada</p><p class="notice">Rascunho nao enviado</p></article></section><section class="panel"><div class="section-heading"><div><span class="eyebrow">ANÁLISE</span><h2>Retenção - recomendações</h2></div><span class="count">2</span></div><article class="item-card"><div class="item-heading"><h3>Cliente customer-001</h3><span class="badge badge-neutral">Não elegível</span></div><p class="muted">pedido em risco requer atendimento primeiro</p><p class="notice">Sujeito à aprovação de Marketing; campanha não enviada</p></article><article class="item-card"><div class="item-heading"><h3>Cliente customer-002</h3><span class="badge badge-success">Elegível</span></div><p class="muted">compra única, experiência validada e dentro da janela de 30 dias</p><p class="recommendation"><strong>Sugestao</strong><br>Sugerir uma mensagem relevante à categoria, sujeita à aprovação de Marketing.</p><p class="notice">Sujeito à aprovação de Marketing; campanha não enviada</p></article></section><section class="panel"><div class="section-heading"><div><span class="eyebrow">ANÁLISE</span><h2>Qualidade de vendedores</h2></div><span class="count">1</span></div><article class="item-card"><h3>Vendedor seller-001</h3><div class="seller-metrics"><div><span>Nota media</span><strong>2.0/5</strong></div><div><span>Avaliações negativas</span><strong>100%</strong></div><div><span>Envios atrasados</span><strong>100%</strong></div><div><span>Comentários logísticos</span><strong>1</strong></div></div><p class="recommendation"><strong>Recomendacao</strong><br>Revisar causas e oferecer apoio ao vendedor; qualquer sanção ou restrição depende de decisão humana.</p><p class="notice">Revisão humana necessária; nenhuma sanção aplicada</p></article></section>
+    </div>
+    <footer>Recomendações automatizadas exigem revisão humana antes de qualquer ação.</footer>
+  </main>
+</body>
+</html>
