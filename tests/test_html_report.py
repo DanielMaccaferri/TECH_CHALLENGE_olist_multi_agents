@@ -56,6 +56,24 @@ class HtmlReportTests(unittest.TestCase):
                 output_path.read_text(encoding="utf-8"),
             )
 
+    def test_report_explains_academic_relevance_and_scope(self) -> None:
+        report = render_html_report(self.result, date(2026, 12, 14), 2, 1)
+
+        self.assertIn("Fundamentação acadêmica do Tech Challenge", report)
+        for topic in (
+            "Reviews e voz do cliente",
+            "Logística e priorização",
+            "Atendimento assistido",
+            "Retenção responsável",
+            "Qualidade de vendedores",
+            "Orquestração multiagente",
+            "Reprodutibilidade e validação",
+            "Ética, privacidade e governança",
+        ):
+            self.assertIn(topic, report)
+        self.assertIn("não representam resultados empíricos", report)
+        self.assertEqual(report.count("Alta relevância"), 8)
+
 
 if __name__ == "__main__":
     unittest.main()

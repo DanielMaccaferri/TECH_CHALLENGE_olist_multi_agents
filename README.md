@@ -35,7 +35,9 @@ python -m unittest discover -s tests -v
 
 O exemplo imprime classificações, riscos, rascunhos e recomendações e gera
 `olist_report.html` na raiz do projeto para visualizar o resultado no navegador;
-não executa ações.
+o relatório também apresenta a justificativa acadêmica de cada módulo no contexto
+do Tech Challenge e delimita os resultados como demonstrativos. A demo não executa
+ações.
 O agente opcional de qualidade de vendedores pode ser ativado passando
 `include_seller_quality=True` ao `OlistOrchestrator`.
 

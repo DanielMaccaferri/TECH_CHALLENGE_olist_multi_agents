@@ -180,6 +180,99 @@ def _render_sellers(result: OrchestrationResult) -> str:
     return "".join(cards)
 
 
+def _render_academic_rationales() -> str:
+    rationales = (
+        (
+            "Reviews e voz do cliente",
+            "Classificar comentários em temas transforma um sinal qualitativo em "
+            "informação estruturada para discussão operacional. No Tech Challenge, "
+            "isso demonstra uma etapa interpretável de triagem; as regras simples "
+            "servem como baseline auditável, não como compreensão automática "
+            "completa do texto.",
+        ),
+        (
+            "Logística e priorização",
+            "Comparar limites e datas previstas com uma data de referência ajuda a "
+            "priorizar pedidos que merecem verificação. A regra é reproduzível e "
+            "explicável, mas identifica condições explícitas: não é previsão "
+            "estatística de atraso.",
+        ),
+        (
+            "Atendimento assistido",
+            "Preparar rascunhos factuais ilustra como reduzir trabalho repetitivo "
+            "sem retirar a decisão do atendente. Não enviar automaticamente e "
+            "escalar casos sensíveis reduz o risco de comunicar informação "
+            "incorreta ou inadequada.",
+        ),
+        (
+            "Retenção responsável",
+            "Verificar recência da compra e estado conhecido da experiência antes "
+            "de recomendar contato conecta o objetivo de retenção à proteção da "
+            "confiança do cliente. Bloquear experiências não resolvidas e exigir "
+            "aprovação de Marketing explicita esse equilíbrio.",
+        ),
+        (
+            "Qualidade de vendedores",
+            "Combinar avaliações e sinais de atraso pode orientar investigação e "
+            "apoio a vendedores. Como percentuais em amostras pequenas são "
+            "instáveis, os indicadores são exploratórios e não justificam "
+            "sanções automatizadas.",
+        ),
+        (
+            "Orquestração multiagente",
+            "Separar classificação, logística, atendimento, retenção e qualidade "
+            "em componentes com saídas definidas torna o fluxo do desafio "
+            "observável e testável. A orquestração demonstra colaboração entre "
+            "responsabilidades sem conceder autonomia para executar ações.",
+        ),
+        (
+            "Reprodutibilidade e validação",
+            "Fixar a data de análise (`as_of`) permite repetir a avaliação nas "
+            "mesmas condições; testes unitários verificam contratos e casos "
+            "importantes. Isso apoia a avaliação acadêmica do protótipo, mas não "
+            "substitui validação com dados reais e métricas previamente definidas.",
+        ),
+        (
+            "Ética, privacidade e governança",
+            "A demonstração não envia mensagens nem altera pedidos e mantém "
+            "aprovação humana em decisões relevantes. Uma integração real "
+            "exigiria finalidade e base legal documentadas, minimização de dados, "
+            "controles de acesso, auditoria e revisão de conformidade com a LGPD.",
+        ),
+    )
+    cards = "".join(
+        '<article class="rationale-card">'
+        '<div class="rationale-top">'
+        '<span class="eyebrow">TECH CHALLENGE OLIST</span>'
+        '<span class="importance">Alta relevância</span>'
+        "</div>"
+        f"<h3>{_text(title)}</h3>"
+        f"<p>{_text(explanation)}</p>"
+        "</article>"
+        for title, explanation in rationales
+    )
+    return (
+        '<section class="panel academic-panel" aria-labelledby="academic-title">'
+        '<div class="section-heading">'
+        '<div><span class="eyebrow">CONTEXTO E JUSTIFICATIVA</span>'
+        '<h2 id="academic-title">Fundamentação acadêmica do Tech Challenge</h2></div>'
+        "</div>"
+        '<p class="academic-intro">No contexto do Tech Challenge, os módulos '
+        "investigam como sinais operacionais podem ser organizados em um fluxo "
+        "multiagente explicável, testável e supervisionado por pessoas. As "
+        "justificativas abaixo fundamentam a relevância do desenho proposto; "
+        "não representam resultados empíricos.</p>"
+        f'<div class="rationale-grid">{cards}</div>'
+        '<p class="scope-note"><strong>Limite metodológico:</strong> os registros '
+        "e resultados apresentados são exemplos demonstrativos. As justificativas "
+        "são argumentos de desenho, não evidência de eficácia, causalidade ou "
+        "desempenho real da Olist. Conclusões acadêmicas sobre impacto exigem "
+        "dados autorizados, amostra adequada, métricas definidas e avaliação "
+        "humana.</p>"
+        "</section>"
+    )
+
+
 def render_html_report(
     result: OrchestrationResult,
     as_of: date,
@@ -191,7 +284,11 @@ def render_html_report(
         for recommendation in result.retention_recommendations
     )
     sections = (
-        (        "Avaliações analisadas", len(result.review_insights), _render_reviews(result)),
+        (
+            "Avaliações analisadas",
+            len(result.review_insights),
+            _render_reviews(result),
+        ),
         ("Alertas logísticos", len(result.logistics_risks), _render_logistics(result)),
         ("Atendimento - rascunhos", len(result.support_drafts), _render_support(result)),
         (
@@ -259,6 +356,15 @@ def render_html_report(
       margin: 0 0 20px; padding: 12px 16px; border: 1px solid #d5e7df;
       border-radius: 11px; color: #32604c; background: #edf7f1; font-size: 13px;
     }}
+    .academic-panel {{ margin: 0 0 20px; }}
+    .academic-intro {{ max-width: 860px; color: #526576; font-size: 14px; line-height: 1.65; }}
+    .rationale-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }}
+    .rationale-card {{ padding: 16px; border: 1px solid #e8edf1; border-radius: 12px; }}
+    .rationale-top {{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }}
+    .importance {{ color: #176957; background: #e9f5f0; border-radius: 99px; padding: 5px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }}
+    .rationale-card h3 {{ margin: 12px 0 7px; }}
+    .rationale-card p {{ margin: 0; color: #526576; font-size: 13px; line-height: 1.6; }}
+    .scope-note {{ margin: 16px 0 0; padding: 13px 15px; border-left: 3px solid #d69a36; border-radius: 0 9px 9px 0; color: #654e2d; background: #fff8e9; font-size: 12px; line-height: 1.6; }}
     .sections {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }}
     .panel {{
       min-width: 0; padding: 23px; border: 1px solid var(--line);
@@ -322,6 +428,7 @@ def render_html_report(
       .stats {{ grid-template-columns: repeat(2, 1fr); gap: 10px; }}
       .stat {{ padding: 15px; }}
       .sections {{ grid-template-columns: 1fr; gap: 12px; }}
+      .rationale-grid {{ grid-template-columns: 1fr; }}
       .panel {{ padding: 18px; }}
     }}
   </style>
@@ -341,6 +448,7 @@ def render_html_report(
       <article class="stat good"><span>Clientes elegíveis à retenção</span><strong>{eligible_count}</strong></article>
     </section>
     <p class="notice-bar">Demonstração com dados de exemplo. Nenhuma mensagem foi enviada ou pedido alterado.</p>
+    {_render_academic_rationales()}
     <div class="sections">
       {section_html}
     </div>
