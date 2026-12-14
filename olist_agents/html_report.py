@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from datetime import date
 from html import escape
 from pathlib import Path
@@ -273,6 +274,138 @@ def _render_academic_rationales() -> str:
     )
 
 
+def _render_agent_flow(result: OrchestrationResult) -> str:
+    cause_labels = {
+        "logistics": "logística",
+        "product": "produto",
+        "seller": "vendedor",
+        "service": "atendimento",
+        "payment": "pagamento",
+        "other": "outro",
+    }
+    cause_counts = Counter(insight.cause for insight in result.review_insights)
+    review_result = (
+        f"{len(result.review_insights)} avaliação(ões) classificada(s): "
+        + (
+            ", ".join(
+                f"{cause_counts[cause]} de {cause_labels.get(cause, cause)}"
+                for cause in sorted(cause_counts)
+            )
+            if cause_counts
+            else "nenhuma classificação"
+        )
+    )
+
+    level_labels = {"high": "alto", "medium": "médio", "low": "baixo"}
+    risk_result = (
+        ", ".join(
+            f"{risk.order_id} ({level_labels.get(risk.level.lower(), risk.level)})"
+            for risk in result.logistics_risks
+        )
+        if result.logistics_risks
+        else "nenhum pedido sinalizado"
+    )
+    support_escalations = sum(draft.escalated for draft in result.support_drafts)
+    support_result = (
+        f"{len(result.support_drafts)} rascunho(s), "
+        f"{support_escalations} escalado(s), "
+        f"{sum(draft.sent for draft in result.support_drafts)} enviado(s)"
+    )
+    eligible_customers = [
+        recommendation.customer_id
+        for recommendation in result.retention_recommendations
+        if recommendation.eligible
+    ]
+    retention_result = (
+        f"{len(eligible_customers)} de {len(result.retention_recommendations)} "
+        "cliente(s) elegível(is)"
+        + (
+            f": {', '.join(eligible_customers)}"
+            if eligible_customers
+            else "; nenhuma campanha enviada"
+        )
+    )
+    seller_result = (
+        ", ".join(signal.seller_id for signal in result.seller_quality_signals)
+        if result.seller_quality_signals
+        else "nenhum sinal retornado; etapa opcional"
+    )
+
+    steps = (
+        (
+            "01",
+            "ReviewsAgent",
+            "Percorre cada comentário, normaliza o texto e procura termos-chave "
+            "para classificar a causa. Gera um insight com categoria, nota e "
+            "presença de comentário; não interpreta contexto além dessas regras.",
+            review_result,
+        ),
+        (
+            "02",
+            "LogisticsAgent",
+            "Compara limite de postagem e previsão de entrega com a data `as_of`. "
+            "Marca risco alto quando um prazo já passou e médio quando vence em "
+            "até 24 horas. Usa também a contagem de comentários logísticos por "
+            "estado recebida do orquestrador.",
+            risk_result,
+        ),
+        (
+            "03",
+            "SupportAgent",
+            "É chamado apenas para pedidos sinalizados pela etapa logística. "
+            "Redige uma resposta com fatos do pedido; dados insuficientes ou "
+            "previsão vencida são escalados; solicitações sensíveis ou "
+            "financeiras também iriam para atendimento humano. O agente não "
+            "envia a mensagem.",
+            support_result,
+        ),
+        (
+            "04",
+            "RetentionAgent",
+            "Recebe os perfis de clientes e bloqueia quem tem pedido em risco. "
+            "Verifica opt-out, experiência boa/resolvida, compra única e janela "
+            "de 30 dias antes de recomendar contato; qualquer campanha depende "
+            "de Marketing.",
+            retention_result,
+        ),
+        (
+            "05",
+            "SellerQualityAgent (opcional)",
+            "Agrupa pedidos e avaliações por vendedor e combina nota média, "
+            "proporção de notas até 2 e proporção de envios atrasados. Emite um "
+            "sinal quando a média é menor que 3,5 ou a proporção negativa supera "
+            "25%; recomenda revisão humana, nunca sanção automática.",
+            seller_result,
+        ),
+    )
+    cards = "".join(
+        '<article class="agent-step">'
+        '<div class="agent-step-heading">'
+        f'<span class="step-number">{_text(number)}</span>'
+        f"<h3>{_text(agent)}</h3>"
+        "</div>"
+        f'<p class="agent-action"><strong>Como agiu</strong><br>{_text(action)}</p>'
+        f'<p class="agent-outcome"><strong>Resultado nesta execução</strong><br>'
+        f"{_text(outcome)}</p>"
+        "</article>"
+        for number, agent, action, outcome in steps
+    )
+    return (
+        '<section class="panel agent-flow-panel" aria-labelledby="agent-flow-title">'
+        '<div class="section-heading">'
+        '<div><span class="eyebrow">PIPELINE EXECUTADO</span>'
+        '<h2 id="agent-flow-title">Quais agentes atuaram em cada etapa</h2></div>'
+        "</div>"
+        '<p class="academic-intro"><strong>OlistOrchestrator</strong> coordena o '
+        "pipeline: envia as avaliações ao ReviewsAgent, passa os insights e "
+        "contagens por estado à logística, encaminha riscos ao atendimento e "
+        "bloqueia esses clientes na retenção. Por fim, chama o agente opcional "
+        "de vendedores quando habilitado.</p>"
+        f'<div class="agent-step-grid">{cards}</div>'
+        "</section>"
+    )
+
+
 def render_html_report(
     result: OrchestrationResult,
     as_of: date,
@@ -365,6 +498,14 @@ def render_html_report(
     .rationale-card h3 {{ margin: 12px 0 7px; }}
     .rationale-card p {{ margin: 0; color: #526576; font-size: 13px; line-height: 1.6; }}
     .scope-note {{ margin: 16px 0 0; padding: 13px 15px; border-left: 3px solid #d69a36; border-radius: 0 9px 9px 0; color: #654e2d; background: #fff8e9; font-size: 12px; line-height: 1.6; }}
+    .agent-flow-panel {{ margin: 0 0 20px; }}
+    .agent-step-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }}
+    .agent-step {{ padding: 16px; border: 1px solid #e8edf1; border-radius: 12px; }}
+    .agent-step-heading {{ display: flex; align-items: center; gap: 10px; }}
+    .agent-step-heading h3 {{ overflow-wrap: anywhere; }}
+    .step-number {{ display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; color: #176957; background: #e9f5f0; font-size: 11px; font-weight: 800; }}
+    .agent-action, .agent-outcome {{ margin: 12px 0 0; color: #526576; font-size: 13px; line-height: 1.6; }}
+    .agent-outcome {{ padding: 10px; border-radius: 8px; background: #f5f8fa; }}
     .sections {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }}
     .panel {{
       min-width: 0; padding: 23px; border: 1px solid var(--line);
@@ -429,6 +570,7 @@ def render_html_report(
       .stat {{ padding: 15px; }}
       .sections {{ grid-template-columns: 1fr; gap: 12px; }}
       .rationale-grid {{ grid-template-columns: 1fr; }}
+      .agent-step-grid {{ grid-template-columns: 1fr; }}
       .panel {{ padding: 18px; }}
     }}
   </style>
@@ -449,6 +591,7 @@ def render_html_report(
     </section>
     <p class="notice-bar">Demonstração com dados de exemplo. Nenhuma mensagem foi enviada ou pedido alterado.</p>
     {_render_academic_rationales()}
+    {_render_agent_flow(result)}
     <div class="sections">
       {section_html}
     </div>
