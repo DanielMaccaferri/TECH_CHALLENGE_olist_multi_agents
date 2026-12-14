@@ -42,18 +42,16 @@ O agente opcional de qualidade de vendedores pode ser ativado passando
 ## Publicar o relatório com Tomcat (Render Free)
 
 O `Dockerfile` empacota o relatório estático em Apache Tomcat e escuta na porta
-`10000`, esperada pelo Render. Para publicar:
+`10000`, esperada pelo Render. O `render.yaml` configura o serviço e o plano Free.
+Para publicar:
 
 1. Execute a demo para gerar/atualizar `olist_report.html`.
-2. Envie para o GitHub os arquivos do projeto, incluindo `Dockerfile`,
-   `.dockerignore`, `tomcat/server.xml` e `olist_report.html`.
-3. No Render, crie um **Web Service** ligado ao repositório e configure:
-   - **Root Directory:** `olist_multi_agents`
-   - **Runtime:** Docker
-   - **Dockerfile Path:** `./Dockerfile`
-   - **Plan:** Free
-   - **Health Check Path:** `/`
-4. Faça o deploy. O Render fornecerá uma URL pública `*.onrender.com` com HTTPS.
+2. Envie para o GitHub `render.yaml`, `Dockerfile`, `.dockerignore`,
+   `tomcat/server.xml` e `olist_report.html`.
+3. No Render, escolha **New > Blueprint**, conecte o repositório
+   `DanielMaccaferri/TECH_CHALLENGE_olist_multi_agents` e selecione o Blueprint.
+4. Revise e aplique a configuração. O Render fará o deploy e fornecerá uma URL
+   pública `*.onrender.com` com HTTPS.
 
 O plano Free é adequado para demonstrações, não produção: a aplicação suspende
 após 15 minutos sem tráfego e pode levar cerca de um minuto para voltar na próxima

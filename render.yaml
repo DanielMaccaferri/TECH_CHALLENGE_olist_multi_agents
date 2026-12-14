@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: olist-tomcat-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "10000"
